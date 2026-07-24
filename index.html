@@ -1,8 +1,22 @@
+<!--
+  PBIx — Pollo a la Brasa Index
+  Indice de precios del pollo a la brasa. Arequipa, Peru.
+
+  Autor: Matias Luna Teran
+  Metodologia y elaboracion propia.
+  Mapa base: OpenStreetMap / CARTO.
+-->
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="Matias Luna Teran">
+<meta name="description" content="PBIx - Indice de precios del pollo a la brasa en Arequipa. Mapa de calor por zonas. Elaboracion propia.">
+<meta name="copyright" content="Matias Luna Teran">
+<meta property="og:title" content="PBIx - El Index del Pollo a la Brasa">
+<meta property="og:description" content="Indice de precios del pollo a la brasa en Arequipa. Mapa de calor por zonas.">
+<meta property="og:type" content="website">
 <title>PBIx · Mapa de calor</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
@@ -15,53 +29,102 @@
     --base:#DDE2F0;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;font-family:var(--texto);background:var(--base);}
-  #map{position:absolute;inset:0;background:var(--base);}
+  html,body{margin:0;padding:0;height:100%;font-family:var(--texto);
+    background:var(--base);color:var(--tinta);-webkit-text-size-adjust:100%}
+
+  /* ============ LAYOUT: grid, sin superposiciones ============ */
+  .app{display:grid;height:100dvh;width:100%;
+       grid-template-columns:1fr 258px;grid-template-rows:1fr}
+  .mapcol{position:relative;min-width:0;min-height:0}
+  #map{position:absolute;inset:0;background:var(--base)}
   .leaflet-container{font-family:var(--texto);background:var(--base)}
-  /* tiñe el mapa base hacia el azul grisáceo claro */
   .leaflet-tile-pane{mix-blend-mode:multiply;opacity:.92;filter:saturate(.35) contrast(.95)}
-  .leaflet-control-zoom a{background:var(--panel)!important;color:var(--tinta)!important;border-color:var(--linea)!important}
-  .leaflet-control-attribution{background:rgba(247,248,252,.88)!important;color:var(--tinta-2)!important}
+  .leaflet-control-zoom a{background:var(--panel)!important;color:var(--tinta)!important;
+    border-color:var(--linea)!important}
+  .leaflet-control-attribution{background:rgba(247,248,252,.88)!important;color:var(--tinta-2)!important;font-size:10px}
   .leaflet-control-attribution a{color:var(--tinta-2)!important}
-  .box{position:absolute;z-index:500;background:rgba(247,248,252,.95);border:1px solid var(--linea);
-    box-shadow:0 2px 16px rgba(26,31,53,.18);backdrop-filter:blur(6px);color:var(--tinta)}
-  .legend{bottom:20px;left:14px;padding:12px 14px;min-width:214px;}
-  .legend .t{font-family:var(--display);font-size:16px;letter-spacing:.02em;text-transform:uppercase;margin-bottom:8px}
-  .legend .bar{height:12px;border-radius:2px;margin-bottom:5px;
+
+  /* ============ LEYENDA (dentro del mapa) ============ */
+  .legend{position:absolute;z-index:600;bottom:18px;left:12px;
+    background:rgba(247,248,252,.95);border:1px solid var(--linea);
+    box-shadow:0 2px 16px rgba(26,31,53,.18);padding:11px 13px;
+    width:212px;border-radius:3px}
+  .legend .t{font-family:var(--display);font-size:15px;letter-spacing:.02em;
+    text-transform:uppercase;margin-bottom:7px}
+  .legend .bar{height:11px;border-radius:2px;margin-bottom:5px;
     background:linear-gradient(90deg,#00783c,#2ec85a,#b4e11e,#ffd400,#ff8c00,#e61414)}
   .legend .ends{display:flex;justify-content:space-between;font-weight:700;font-size:11px}
-  .legend .ends.s{font-weight:400;color:var(--tinta-2);margin-top:2px}
-  .legend .sub{font-size:10.5px;color:var(--tinta-2);margin-top:7px;line-height:1.4}
-  .side{top:14px;right:14px;bottom:20px;width:250px;padding:0;display:flex;flex-direction:column}
-  .side .hd{padding:14px 16px 12px;border-bottom:1px solid var(--linea)}
-  .side .hd .t{font-family:var(--display);font-size:19px;text-transform:uppercase;letter-spacing:.02em}
-  .side .hd .s{font-size:10.5px;color:var(--tinta-2);margin-top:3px;letter-spacing:.04em;text-transform:uppercase;font-weight:700}
-  .side .list{overflow:auto;padding:6px 0}
+  .legend .ends.s{font-weight:400;color:var(--tinta-2);margin-top:2px;font-size:10px}
+  .legend .sub{font-size:10px;color:var(--tinta-2);margin-top:6px;line-height:1.4}
+
+  /* ============ PANEL DE DISTRITOS (columna propia) ============ */
+  .side{background:var(--panel);border-left:1px solid var(--linea);
+    display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .side .hd{padding:14px 16px 12px;border-bottom:1px solid var(--linea);flex:none}
+  .side .hd .t{font-family:var(--display);font-size:18px;text-transform:uppercase;letter-spacing:.02em}
+  .side .hd .s{font-size:10px;color:var(--tinta-2);margin-top:3px;
+    letter-spacing:.04em;text-transform:uppercase;font-weight:700}
+  .side .list{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 0;flex:1;min-height:0}
   .rowd{display:flex;align-items:center;gap:10px;padding:8px 16px}
   .rowd .dot{width:10px;height:10px;border-radius:2px;flex:none}
-  .rowd .d{flex:1;font-size:12.5px;font-weight:700;line-height:1.15}
+  .rowd .d{flex:1;font-size:12.5px;font-weight:700;line-height:1.15;min-width:0}
   .rowd .d small{display:block;font-weight:400;color:var(--tinta-2);font-size:10px;margin-top:1px}
-  .rowd .v{font-family:var(--display);font-size:19px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
-  @media(max-width:760px){.side{position:static;width:auto;margin:10px}}
+  .rowd .v{font-family:var(--display);font-size:19px;letter-spacing:.02em;
+    font-variant-numeric:tabular-nums;flex:none}
+
+  /* ============ TABLET ============ */
+  @media (max-width:1024px){
+    .app{grid-template-columns:1fr 218px}
+    .side .hd .t{font-size:16px}
+    .rowd{padding:7px 13px;gap:8px}
+    .rowd .v{font-size:17px}
+    .legend{width:190px;bottom:14px;left:10px}
+  }
+
+  /* ============ MÓVIL: apilado, sin superposición ============ */
+  @media (max-width:760px){
+    .app{grid-template-columns:1fr;grid-template-rows:58dvh 1fr;height:100dvh}
+    .side{border-left:0;border-top:1px solid var(--linea)}
+    .side .hd{padding:12px 15px 10px}
+    .side .hd .t{font-size:16px}
+    .legend{bottom:auto;top:10px;left:10px;right:10px;width:auto;padding:9px 11px}
+    .legend .t{font-size:13px;margin-bottom:5px}
+    .legend .sub{display:none}
+    .legend .bar{height:9px}
+    .rowd{padding:9px 15px}
+    .rowd .v{font-size:18px}
+    .list{padding-bottom:env(safe-area-inset-bottom)}
+    .leaflet-control-zoom{display:none}
+  }
+  /* móvil apaisado: poco alto, devolvemos las columnas */
+  @media (max-height:520px) and (orientation:landscape){
+    .app{grid-template-columns:1fr 210px;grid-template-rows:1fr}
+    .legend{top:auto;bottom:10px;left:10px;right:auto;width:180px}
+    .legend .t{font-size:12px}
+  }
 </style>
 </head>
 <body>
-<div id="map"></div>
-
-<div class="box legend">
-  <div class="t">Pollo a la brasa</div>
-  <div class="bar"></div>
-  <div class="ends"><span id="lmin">—</span><span id="lmax">—</span></div>
-  <div class="ends s"><span>más barato</span><span>más caro</span></div>
-  <div class="sub">Precio del pollo entero, para llevar. Superficie interpolada; no marca locales.</div>
-</div>
-
-<div class="box side">
-  <div class="hd">
-    <div class="t">Precio promedio</div>
-    <div class="s">por distrito · S/ pollo entero</div>
+<div class="app">
+  <div class="mapcol">
+    <div id="map"></div>
+    <div class="legend">
+      <div class="t">Pollo a la brasa</div>
+      <div class="bar"></div>
+      <div class="ends"><span id="lmin">—</span><span id="lmax">—</span></div>
+      <div class="ends s"><span>más barato</span><span>más caro</span></div>
+      <div class="sub">Precio del pollo entero, para llevar. Superficie interpolada; no marca locales.<br>
+        <span style="opacity:.85">Elaboracion: <b>Matias Luna Teran</b></span></div>
+    </div>
   </div>
-  <div class="list" id="lista"></div>
+
+  <aside class="side">
+    <div class="hd">
+      <div class="t">Precio promedio</div>
+      <div class="s">por distrito · S/ pollo entero</div>
+    </div>
+    <div class="list" id="lista"></div>
+  </aside>
 </div>
 
 <script>
@@ -69,8 +132,8 @@ const DATA = [{"lat": -16.38045, "lon": -71.51893, "d": "Alto Selva Alegre", "t"
 const soles=n=>'S/ '+n.toFixed(2).replace('.',',');
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 
-const map=L.map('map',{zoomControl:true,scrollWheelZoom:true,zoomAnimation:false,markerZoomAnimation:false})
-  .setView([-16.405,-71.535],12.3);
+const map=L.map('map',{zoomControl:true,scrollWheelZoom:true,
+  zoomAnimation:false,markerZoomAnimation:false}).setView([-16.405,-71.535],12.3);
 L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
   {attribution:'© OpenStreetMap © CARTO',maxZoom:19,subdomains:'abcd'}).addTo(map);
 
@@ -120,7 +183,8 @@ const Heat=L.Layer.extend({
       }
     }
     ctx.putImageData(img,0,0);
-    ctx.globalAlpha=.85; ctx.filter='blur(11px)'; ctx.drawImage(this._c,0,0); ctx.filter='none'; ctx.globalAlpha=1;
+    ctx.globalAlpha=.85; ctx.filter='blur(11px)'; ctx.drawImage(this._c,0,0);
+    ctx.filter='none'; ctx.globalAlpha=1;
     this._c.style.opacity='0.72';
   }
 });
@@ -140,6 +204,12 @@ new Heat().addTo(map);
   document.getElementById('lmin').textContent=soles(Math.min(...pts_all.map(d=>d.p)));
   document.getElementById('lmax').textContent=soles(Math.max(...pts_all.map(d=>d.p)));
 })();
+
+// recalcula el mapa cuando cambia el tamaño o la orientacion
+let rt; const onResize=()=>{ clearTimeout(rt);
+  rt=setTimeout(()=>{ map.invalidateSize(); },180); };
+window.addEventListener('resize',onResize);
+window.addEventListener('orientationchange',onResize);
 </script>
 </body>
 </html>
