@@ -38,11 +38,23 @@
   .mapcol{position:relative;min-width:0;min-height:0}
   #map{position:absolute;inset:0;background:var(--base)}
   .leaflet-container{font-family:var(--texto);background:var(--base)}
-  .leaflet-tile-pane{mix-blend-mode:multiply;opacity:.92;filter:saturate(.35) contrast(.95)}
+  .leaflet-tile-pane{opacity:1;filter:saturate(.72) contrast(1.06) brightness(1.02)}
   .leaflet-control-zoom a{background:var(--panel)!important;color:var(--tinta)!important;
     border-color:var(--linea)!important}
   .leaflet-control-attribution{background:rgba(247,248,252,.88)!important;color:var(--tinta-2)!important;font-size:10px}
   .leaflet-control-attribution a{color:var(--tinta-2)!important}
+
+  /* ====== MODO NEGATIVO (según el dispositivo) ====== */
+  @media (prefers-color-scheme: dark){
+    :root{
+      --tinta:#EAF0F6; --tinta-2:#93A3BC; --linea:#2A3852;
+      --panel:#111A28; --base:#0B1220;
+    }
+    /* invierte los tiles claros a una base oscura azulada, legible */
+    .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.7) brightness(.92) contrast(.95)}
+    .legend,.leaflet-control-attribution{background:rgba(17,26,40,.92)!important}
+    .side{background:rgba(17,26,40,.97)}
+  }
 
   /* ============ LEYENDA (dentro del mapa) ============ */
   .legend{position:absolute;z-index:600;bottom:18px;left:12px;
@@ -60,7 +72,9 @@
   /* ============ PANEL DE DISTRITOS (columna propia) ============ */
   .side{background:var(--panel);border-left:1px solid var(--linea);
     display:flex;flex-direction:column;min-height:0;overflow:hidden}
-  .side .hd{padding:14px 16px 12px;border-bottom:1px solid var(--linea);flex:none}
+  .side .hd{padding:14px 16px 12px;border-bottom:1px solid var(--linea);flex:none;
+    display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .side .hd .chev,.side .grip{display:none}   /* solo visibles en movil */
   .side .hd .t{font-family:var(--display);font-size:18px;text-transform:uppercase;letter-spacing:.02em}
   .side .hd .s{font-size:10px;color:var(--tinta-2);margin-top:3px;
     letter-spacing:.04em;text-transform:uppercase;font-weight:700}
@@ -72,6 +86,13 @@
   .rowd .v{font-family:var(--display);font-size:19px;letter-spacing:.02em;
     font-variant-numeric:tabular-nums;flex:none}
 
+  /* ============ PANTALLA GRANDE ============ */
+  @media (min-width:1600px){
+    .app{grid-template-columns:1fr 320px}
+    .side .hd .t{font-size:20px}
+    .rowd .v{font-size:21px}
+  }
+
   /* ============ TABLET ============ */
   @media (max-width:1024px){
     .app{grid-template-columns:1fr 218px}
@@ -81,26 +102,45 @@
     .legend{width:190px;bottom:14px;left:10px}
   }
 
-  /* ============ MÓVIL: apilado, sin superposición ============ */
+  /* ============ MÓVIL: mapa a pantalla completa + panel desplegable ============ */
   @media (max-width:760px){
-    .app{grid-template-columns:1fr;grid-template-rows:58dvh 1fr;height:100dvh}
-    .side{border-left:0;border-top:1px solid var(--linea)}
-    .side .hd{padding:12px 15px 10px}
+    .app{grid-template-columns:1fr;grid-template-rows:1fr;height:100dvh}
+    .mapcol{grid-row:1;grid-column:1}
+
+    /* el panel deja de ser columna: pasa a ser una hoja que flota sobre el mapa */
+    .side{position:fixed;left:0;right:0;bottom:0;z-index:700;
+      grid-row:auto;grid-column:auto;
+      border-left:0;border-top:1px solid var(--linea);
+      border-radius:16px 16px 0 0;
+      background:rgba(247,248,252,.97);backdrop-filter:blur(8px);
+      box-shadow:0 -6px 24px rgba(26,31,53,.20);
+      max-height:72dvh;
+      transform:translateY(calc(100% - 62px));
+      transition:transform .32s cubic-bezier(.32,.72,0,1)}
+    .side.open{transform:translateY(0)}
+
+    /* cabecera = zona táctil para abrir/cerrar */
+    .side .hd{padding:16px 18px 12px;cursor:pointer;position:relative;
+      display:flex;align-items:center;justify-content:space-between}
+    .side .grip{display:block;position:absolute;top:7px;left:50%;
+      transform:translateX(-50%);width:40px;height:4px;border-radius:2px;
+      background:var(--linea)}
     .side .hd .t{font-size:16px}
+    .side .hd .s{display:none}
+    .side .hd .chev{display:block;font-size:12px;color:var(--tinta-2);
+      transition:transform .32s;flex:none}
+    .side.open .hd .chev{transform:rotate(180deg)}
+
+    .side .list{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+    .rowd{padding:9px 18px}
+    .rowd .v{font-size:18px}
+
+    /* leyenda arriba para no chocar con la hoja */
     .legend{bottom:auto;top:10px;left:10px;right:10px;width:auto;padding:9px 11px}
     .legend .t{font-size:13px;margin-bottom:5px}
     .legend .sub{display:none}
     .legend .bar{height:9px}
-    .rowd{padding:9px 15px}
-    .rowd .v{font-size:18px}
-    .list{padding-bottom:env(safe-area-inset-bottom)}
     .leaflet-control-zoom{display:none}
-  }
-  /* móvil apaisado: poco alto, devolvemos las columnas */
-  @media (max-height:520px) and (orientation:landscape){
-    .app{grid-template-columns:1fr 210px;grid-template-rows:1fr}
-    .legend{top:auto;bottom:10px;left:10px;right:auto;width:180px}
-    .legend .t{font-size:12px}
   }
 </style>
 </head>
@@ -118,10 +158,14 @@
     </div>
   </div>
 
-  <aside class="side">
-    <div class="hd">
-      <div class="t">Precio promedio</div>
-      <div class="s">por distrito · S/ pollo entero</div>
+  <aside class="side" id="side">
+    <div class="hd" id="side-hd">
+      <span class="grip"></span>
+      <div>
+        <div class="t">Precio promedio</div>
+        <div class="s">por distrito · S/ pollo entero</div>
+      </div>
+      <span class="chev">▲</span>
     </div>
     <div class="list" id="lista"></div>
   </aside>
@@ -134,10 +178,15 @@ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 
 const map=L.map('map',{zoomControl:true,scrollWheelZoom:true,
   zoomAnimation:false,markerZoomAnimation:false}).setView([-16.405,-71.535],12.3);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
   {attribution:'© OpenStreetMap © CARTO',maxZoom:19,subdomains:'abcd'}).addTo(map);
 
 const pts_all = DATA.filter(d=>d.p!=null);
+
+// pane propio para el heatmap, por debajo de las lineas de distrito
+map.createPane('heatPane');
+map.getPane('heatPane').style.zIndex = 350;
+map.getPane('heatPane').style.pointerEvents = 'none';
 
 function ramp(t){
   t=Math.max(0,Math.min(1,t));
@@ -152,10 +201,10 @@ function ramp(t){
 
 const Heat=L.Layer.extend({
   onAdd(m){ this._m=m; this._c=L.DomUtil.create('canvas'); this._c.style.position='absolute';
-    m.getPanes().overlayPane.appendChild(this._c);
+    m.getPane('heatPane').appendChild(this._c);
     this._h=()=>{ cancelAnimationFrame(this._r); this._r=requestAnimationFrame(()=>this._draw()); };
     m.on('moveend zoomend resize',this._h,this); this._draw(); },
-  onRemove(m){ m.getPanes().overlayPane.removeChild(this._c); m.off('moveend zoomend resize',this._h,this); },
+  onRemove(m){ m.getPane('heatPane').removeChild(this._c); m.off('moveend zoomend resize',this._h,this); },
   _draw(){
     const m=this._m,size=m.getSize(),tl=m.containerPointToLayerPoint([0,0]);
     L.DomUtil.setPosition(this._c,tl); this._c.width=size.x; this._c.height=size.y;
@@ -185,10 +234,11 @@ const Heat=L.Layer.extend({
     ctx.putImageData(img,0,0);
     ctx.globalAlpha=.85; ctx.filter='blur(11px)'; ctx.drawImage(this._c,0,0);
     ctx.filter='none'; ctx.globalAlpha=1;
-    this._c.style.opacity='0.72';
+    this._c.style.opacity='0.52';
   }
 });
 new Heat().addTo(map);
+
 
 (function(){
   const g={};
@@ -210,6 +260,17 @@ let rt; const onResize=()=>{ clearTimeout(rt);
   rt=setTimeout(()=>{ map.invalidateSize(); },180); };
 window.addEventListener('resize',onResize);
 window.addEventListener('orientationchange',onResize);
+
+/* ---- Panel desplegable (movil): abrir/cerrar al tocar la cabecera ---- */
+(function(){
+  const side=document.getElementById('side'), hd=document.getElementById('side-hd');
+  if(!side||!hd) return;
+  hd.addEventListener('click',()=>{
+    side.classList.toggle('open');
+    // al terminar la animacion, reajusta el mapa
+    setTimeout(()=>map.invalidateSize(),340);
+  });
+})();
 </script>
 </body>
 </html>
