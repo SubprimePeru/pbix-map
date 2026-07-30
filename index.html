@@ -50,10 +50,22 @@
       --tinta:#EAF0F6; --tinta-2:#93A3BC; --linea:#2A3852;
       --panel:#111A28; --base:#0B1220;
     }
+    body{background:#0B1220;color:#EAF0F6}
     /* invierte los tiles claros a una base oscura azulada, legible */
     .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) saturate(.7) brightness(.92) contrast(.95)}
-    .legend,.leaflet-control-attribution{background:rgba(17,26,40,.92)!important}
-    .side{background:rgba(17,26,40,.97)}
+    /* panel de distritos: fondo oscuro y texto claro (pisa los valores hardcodeados) */
+    .side{background:#111A28 !important;border-color:#2A3852}
+    .side .hd{border-color:#2A3852}
+    .side .hd .t{color:#EAF0F6}
+    .side .hd .s{color:#93A3BC}
+    .rowd .d{color:#EAF0F6}
+    .rowd .d small{color:#93A3BC}
+    .rowd{border-color:#2A3852}
+    /* leyenda y atribución */
+    .legend{background:rgba(17,26,40,.94) !important;border-color:#2A3852;color:#EAF0F6}
+    .legend .sub,.legend .ends.s{color:#93A3BC}
+    .leaflet-control-attribution{background:rgba(11,18,32,.85)!important;color:#93A3BC!important}
+    .leaflet-control-zoom a{background:#111A28!important;color:#EAF0F6!important;border-color:#2A3852!important}
   }
 
   /* ============ LEYENDA (dentro del mapa) ============ */
@@ -112,7 +124,7 @@
       grid-row:auto;grid-column:auto;
       border-left:0;border-top:1px solid var(--linea);
       border-radius:16px 16px 0 0;
-      background:rgba(247,248,252,.97);backdrop-filter:blur(8px);
+      background:var(--panel);backdrop-filter:blur(8px);
       box-shadow:0 -6px 24px rgba(26,31,53,.20);
       max-height:72dvh;
       transform:translateY(calc(100% - 62px));
