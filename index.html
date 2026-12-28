@@ -4,7 +4,7 @@
 
   Autor: Matias Luna Teran
   Metodologia y elaboracion propia.
-  Mapa base: OpenStreetMap / CARTO.
+  Mapa base: OpenStreetMap / OpenFreeMap (sin clave).
 -->
 <!DOCTYPE html>
 <html lang="es">
@@ -21,6 +21,9 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js" integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin="anonymous"></script>
 <style>
   :root{
     --texto:"Helvetica Neue",Helvetica,Arial,sans-serif;
@@ -190,8 +193,11 @@ const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 
 const map=L.map('map',{zoomControl:true,scrollWheelZoom:true,
   zoomAnimation:false,markerZoomAnimation:false}).setView([-16.405,-71.535],12.3);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-  {attribution:'© OpenStreetMap © CARTO',maxZoom:19,subdomains:'abcd'}).addTo(map);
+map.setMaxZoom(19);
+// OpenFreeMap: gratuito y sin clave. Si el navegador no tiene WebGL, el mapa de calor sigue visible.
+try{
+  L.maplibreGL({style:'https://tiles.openfreemap.org/styles/positron'}).addTo(map);
+}catch(e){ console.warn('Mapa base no disponible',e); }
 
 const pts_all = DATA.filter(d=>d.p!=null);
 
